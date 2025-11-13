@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上海物探分公司岩心库数字化平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* 顶部栏样式 */
+        .header {
+            background: linear-gradient(135deg, #1e6bb8 0%, #2a8df5 100%);
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+        
+        .title {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        /* 主内容区样式 */
+        .main-content {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #f5f7fa;
+        }
+        
+        /* 底部导航样式 */
+        .bottom-nav {
+            display: flex;
+            background-color: white;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #7a7a7a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-item.active {
+            color: #1e6bb8;
+            background-color: #f0f7ff;
+        }
+        
+        .nav-icon {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-text {
+            font-size: 11px;
+        }
+        
+        /* 界面通用样式 */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* 库存资源页面样式 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e6bb8;
+            margin: 8px 0;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .recent-activity {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 8px;
+            color: #1e6bb8;
+        }
+        
+        .activity-list {
+            list-style: none;
+        }
+        
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .well-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .activity-details {
+            color: #666;
+            font-size: 13px;
+        }
+        
+        /* 数据检索页面样式 */
+        .search-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+        }
+        
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-label {
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .form-input {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-input:focus {
+            border-color: #1e6bb8;
+            outline: none;
+        }
+        
+        .search-btn {
+            background: linear-gradient(135deg, #1e6bb8 0%, #2a8df5 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(30, 107, 184, 0.3);
+        }
+        
+        .results-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .sort-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .sort-option {
+            display: flex;
+            align-items: center;
+            background-color: #f0f7ff;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .sort-option.active {
+            background-color: #1e6bb8;
+            color: white;
+        }
+        
+        .sort-arrows {
+            margin-left: 5px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .arrow {
+            font-size: 9px;
+            line-height: 7px;
+        }
+        
+        .results-table-container {
+            overflow-x: auto;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+        
+        .results-table th {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 2px solid #f0f0f0;
+            color: #555;
+            font-weight: 500;
+            font-size: 13px;
+        }
+        
+        .results-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+        
+        .results-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        /* 智库关联页面样式 */
+        .intelligence-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .data-source {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .data-categories {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .data-category {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .data-category.active {
+            color: #1e6bb8;
+            border-bottom: 2px solid #1e6bb8;
+        }
+        
+        .data-list {
+            list-style: none;
+            margin-top: 12px;
+        }
+        
+        .data-item {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .data-item:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .data-item.active {
+            background-color: #e6f2ff;
+            border-left: 3px solid #1e6bb8;
+        }
+        
+        .data-icon {
+            margin-right: 8px;
+            color: #1e6bb8;
+        }
+        
+        .correlation-view {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .correlation-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            margin-top: 12px;
+            padding: 15px;
+            text-align: center;
+            color: #777;
+            min-height: 150px;
+        }
+        
+        .correlation-btn {
+            background: linear-gradient(135deg, #1e6bb8 0%, #2a8df5 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        
+        .correlation-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(30, 107, 184, 0.3);
+        }
+        
+        /* 审批管理页面样式 */
+        .approval-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .approval-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+        
+        .mini-stat {
+            text-align: center;
+            padding: 8px;
+        }
+        
+        .mini-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1e6bb8;
+        }
+        
+        .mini-label {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        .application-list {
+            list-style: none;
+            margin-top: 12px;
+        }
+        
+        .application-item {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .application-info {
+            flex: 1;
+        }
+        
+        .application-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .application-details {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .application-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            flex: 1;
+        }
+        
+        .approve-btn {
+            background-color: #e6f7e9;
+            color: #2e7d32;
+        }
+        
+        .reject-btn {
+            background-color: #ffe6e6;
+            color: #c62828;
+        }
+        
+        .view-btn {
+            background-color: #e6f2ff;
+            color: #1e6bb8;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .process-flow {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .flow-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            position: relative;
+        }
+        
+        .flow-steps::before {
+            content: '';
+            position: absolute;
+            top: 18px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #e0e0e0;
+            z-index: 1;
+        }
+        
+        .flow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 2;
+            position: relative;
+        }
+        
+        .step-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 6px;
+            color: #777;
+            font-size: 14px;
+        }
+        
+        .flow-step.active .step-icon {
+            background-color: #1e6bb8;
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+        }
+        
+        .flow-step.active .step-label {
+            color: #1e6bb8;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部栏 -->
+    <div class="header">
+        <div class="title">上海物探分公司岩心库数字化平台</div>
+    </div>
+    
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 库存资源页面 -->
+        <div class="page active" id="inventory-page">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value">2,352</div>
+                    <div class="stat-label">库存岩心(箱)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">1,723</div>
+                    <div class="stat-label">岩屑(箱)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">131</div>
+                    <div class="stat-label">包含井位(口)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">569</div>
+                    <div class="stat-label">总访客数量(人)</div>
+                </div>
+            </div>
+            
+            <div class="recent-activity">
+                <div class="section-title">
+                    <i>📰</i> 最新动态
+                </div>
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <span class="well-name">TWT-1井</span>
+                        <span class="activity-details">取样 &nbsp; 2025.11.9</span>
+                    </li>
+                    <li class="activity-item">
+                        <span class="well-name">NB26-1-1井</span>
+                        <span class="activity-details">入库 &nbsp; 2025.11.4</span>
+                    </li>
+                    <li class="activity-item">
+                        <span class="well-name">海3斜井</span>
+                        <span class="activity-details">入库 &nbsp; 2025.10.28</span>
+                    </li>
+                    <li class="activity-item">
+                        <span class="well-name">灵峰一井</span>
+                        <span class="activity-details">取样 &nbsp; 2025.10.25</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 数据检索页面 -->
+        <div class="page" id="search-page">
+            <div class="search-container">
+                <div class="section-title">
+                    <i>🔍</i> 数据检索
+                </div>
+                <div class="search-form">
+                    <div class="form-group">
+                        <label class="form-label">井名称</label>
+                        <input type="text" class="form-input" placeholder="请输入井名称">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">井区块范围</label>
+                        <select class="form-input">
+                            <option value="">请选择区块</option>
+                            <option value="xihu">西湖合作区</option>
+                            <option value="donghai">东海南部探区</option>
+                            <option value="haijiao">海礁-钱塘探区</option>
+                            <option value="weixi">涠西探区</option>
+                            <option value="qiong">琼东南探区</option>
+                            <option value="nanhuang">南黄海区</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">时间范围(开始)</label>
+                        <input type="date" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">时间范围(结束)</label>
+                        <input type="date" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">取样次数</label>
+                        <input type="number" class="form-input" placeholder="取样次数">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">入库时间</label>
+                        <input type="date" class="form-input">
+                    </div>
+                    <button class="search-btn">检索</button>
+                </div>
+            </div>
+            
+            <div class="results-container">
+                <div class="section-title">
+                    <i>📊</i> 检索结果
+                </div>
+                <div class="sort-options">
+                    <div class="sort-option" data-sort="sampling-count">
+                        取样次数 <span class="sort-arrows"><span class="arrow">↓</span></span>
+                    </div>
+                    <div class="sort-option" data-sort="sampling-time">
+                        取样时间 <span class="sort-arrows"><span class="arrow">↓</span></span>
+                    </div>
+                    <div class="sort-option" data-sort="storage-time">
+                        入库时间 <span class="sort-arrows"><span class="arrow">↓</span></span>
+                    </div>
+                    <div class="sort-option" data-sort="well-name">
+                        井名称 <span class="sort-arrows"><span class="arrow">↓</span></span>
+                    </div>
+                </div>
+                
+                <div class="results-table-container">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>井名称</th>
+                                <th>区块</th>
+                                <th>取样次数</th>
+                                <th>最新取样时间</th>
+                                <th>入库时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>TWT-1井</td>
+                                <td>西湖合作区</td>
+                                <td>3</td>
+                                <td>2025.11.9</td>
+                                <td>2023.05.12</td>
+                            </tr>
+                            <tr>
+                                <td>NB26-1-1井</td>
+                                <td>涠西探区</td>
+                                <td>0</td>
+                                <td>2025.10.15</td>
+                                <td>2024.02.28</td>
+                            </tr>
+                            <tr>
+                                <td>海3斜井</td>
+                                <td>涠西探区</td>
+                                <td>0</td>
+                                <td>2025.09.20</td>
+                                <td>2024.08.14</td>
+                            </tr>
+                            <tr>
+                                <td>灵峰一井</td>
+                                <td>西湖合作区</td>
+                                <td>5</td>
+                                <td>2025.10.25</td>
+                                <td>2024.01.10</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 智库关联页面 -->
+        <div class="page" id="intelligence-page">
+            <div class="intelligence-container">
+                <div class="data-source">
+                    <div class="section-title">
+                        <i>📁</i> 数据源选择
+                    </div>
+                    <div class="data-categories">
+                        <div class="data-category active" data-category="input">录入</div>
+                        <div class="data-category" data-category="output">输出</div>
+                    </div>
+                    <ul class="data-list" id="input-list">
+                        <li class="data-item active">
+                            <span class="data-icon">🖼️</span> 岩心图像数据
+                        </li>
+                        <li class="data-item">
+                            <span class="data-icon">🧪</span> 实物样本数据
+                        </li>
+                        <li class="data-item">
+                            <span class="data-icon">📈</span> 测井数据
+                        </li>
+                        <li class="data-item">
+                            <span class="data-icon">🔬</span> 分析化验数据
+                        </li>
+                        <li class="data-item">
+                            <span class="data-icon">🗂️</span> 地质报告文档
+                        </li>
+                    </ul>
+                    <ul class="data-list" id="output-list" style="display: none;">
+                        <li class="data-item">
+                            <span class="data-icon">📊</span> 综合分析报告
+                        </li>
+                        <li class="data-item">
+                            <span class="data-icon">📈</span> 趋势预测图表
+                        </li>
+                        <li class="data-item">
+                            <span class="data-icon">🔗</span> 关联分析结果
+                        </li>
+                        <li class="data-item">
+                            <span class="data-icon">📋</span> 数据汇总表格
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="correlation-view">
+                    <div class="section-title">
+                        <i>🔗</i> 多源数据关联视图
+                    </div>
+                    <div class="correlation-content">
+                        <p>选择左侧数据源查看关联信息</p>
+                        <p>岩心图像与测井数据智能关联展示</p>
+                        <div style="margin-top: 15px; font-size: 40px;">🔄</div>
+                    </div>
+                    <button class="correlation-btn">一键关联所有数据</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 审批管理页面 -->
+        <div class="page" id="approval-page">
+            <div class="approval-container">
+                <div class="approval-card">
+                    <div class="section-title">
+                        <i>📋</i> 取样申请统计
+                    </div>
+                    <div class="stats-row">
+                        <div class="mini-stat">
+                            <div class="mini-value">24</div>
+                            <div class="mini-label">待审批</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-value">156</div>
+                            <div class="mini-label">已批准</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-value">8</div>
+                            <div class="mini-label">已拒绝</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="approval-card">
+                    <div class="section-title">
+                        <i>⏱️</i> 操作记录统计
+                    </div>
+                    <div class="stats-row">
+                        <div class="mini-stat">
+                            <div class="mini-value">42</div>
+                            <div class="mini-label">本周操作</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-value">189</div>
+                            <div class="mini-label">本月操作</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-value">0</div>
+                            <div class="mini-label">异常操作</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="approval-card">
+                    <div class="section-title">
+                        <i>📝</i> 待审批申请
+                    </div>
+                    <ul class="application-list">
+                        <li class="application-item">
+                            <div class="application-info">
+                                <div class="application-name">张明 - TWT-1井岩心取样</div>
+                                <div class="application-details">申请时间: 2025.11.10 | 取样数量: 3箱</div>
+                            </div>
+                            <div class="application-actions">
+                                <button class="action-btn approve-btn">批准</button>
+                                <button class="action-btn reject-btn">拒绝</button>
+                                <button class="action-btn view-btn">查看</button>
+                            </div>
+                        </li>
+                        <li class="application-item">
+                            <div class="application-info">
+                                <div class="application-name">李华 - NB26-1-1井岩屑取样</div>
+                                <div class="application-details">申请时间: 2025.11.9 | 取样数量: 2箱</div>
+                            </div>
+                            <div class="application-actions">
+                                <button class="action-btn approve-btn">批准</button>
+                                <button class="action-btn reject-btn">拒绝</button>
+                                <button class="action-btn view-btn">查看</button>
+                            </div>
+                        </li>
+                        <li class="application-item">
+                            <div class="application-info">
+                                <div class="application-name">王强 - 海3斜井岩心取样</div>
+                                <div class="application-details">申请时间: 2025.11.8 | 取样数量: 1箱</div>
+                            </div>
+                            <div class="application-actions">
+                                <button class="action-btn approve-btn">批准</button>
+                                <button class="action-btn reject-btn">拒绝</button>
+                                <button class="action-btn view-btn">查看</button>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="process-flow">
+                    <div class="section-title">
+                        <i>🔄</i> 取样审批流程
+                    </div>
+                    <div class="flow-steps">
+                        <div class="flow-step active">
+                            <div class="step-icon">1</div>
+                            <div class="step-label">提交申请</div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-icon">2</div>
+                            <div class="step-label">部门审批</div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-icon">3</div>
+                            <div class="step-label">技术审核</div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-icon">4</div>
+                            <div class="step-label">最终批准</div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-icon">5</div>
+                            <div class="step-label">取样执行</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部导航 -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-page="inventory-page">
+            <div class="nav-icon">📦</div>
+            <div class="nav-text">库存资源</div>
+        </div>
+        <div class="nav-item" data-page="search-page">
+            <div class="nav-icon">🔍</div>
+            <div class="nav-text">数据检索</div>
+        </div>
+        <div class="nav-item" data-page="intelligence-page">
+            <div class="nav-icon">🧠</div>
+            <div class="nav-text">智库关联</div>
+        </div>
+        <div class="nav-item" data-page="approval-page">
+            <div class="nav-icon">✅</div>
+            <div class="nav-text">审批管理</div>
+        </div>
+    </div>
+
+    <script>
+        // 页面切换功能
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 移除所有活动状态
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // 添加当前活动状态
+                this.classList.add('active');
+                const pageId = this.getAttribute('data-page');
+                document.getElementById(pageId).classList.add('active');
+            });
+        });
+        
+        // 排序功能
+        document.querySelectorAll('.sort-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // 切换箭头方向
+                const arrow = this.querySelector('.arrow');
+                if (arrow.textContent === '↓') {
+                    arrow.textContent = '↑';
+                } else {
+                    arrow.textContent = '↓';
+                }
+                
+                // 重置其他排序选项的箭头
+                document.querySelectorAll('.sort-option').forEach(opt => {
+                    if (opt !== this) {
+                        opt.querySelector('.arrow').textContent = '↓';
+                    }
+                });
+                
+                // 这里可以添加实际的排序逻辑
+                console.log(`按 ${this.dataset.sort} 排序，方向: ${arrow.textContent}`);
+            });
+        });
+        
+        // 智库关联数据源选择
+        document.querySelectorAll('.data-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.data-item').forEach(data => {
+                    data.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // 更新关联视图内容
+                const correlationContent = document.querySelector('.correlation-content');
+                const dataType = this.textContent.trim();
+                correlationContent.innerHTML = `
+                    <p>正在展示: ${dataType}</p>
+                    <p>与其他数据源的关联分析</p>
+                    <div style="margin-top: 15px; font-size: 40px;">📊</div>
+                `;
+            });
+        });
+        
+        // 智库关联分类切换
+        document.querySelectorAll('.data-category').forEach(category => {
+            category.addEventListener('click', function() {
+                document.querySelectorAll('.data-category').forEach(cat => {
+                    cat.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                const categoryType = this.dataset.category;
+                if (categoryType === 'input') {
+                    document.getElementById('input-list').style.display = 'block';
+                    document.getElementById('output-list').style.display = 'none';
+                } else {
+                    document.getElementById('input-list').style.display = 'none';
+                    document.getElementById('output-list').style.display = 'block';
+                }
+            });
+        });
+        
+        // 审批操作按钮交互
+        document.querySelectorAll('.approve-btn, .reject-btn, .view-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const applicationItem = this.closest('.application-item');
+                const applicationName = applicationItem.querySelector('.application-name').textContent;
+                
+                if (this.classList.contains('approve-btn')) {
+                    alert(`已批准: ${applicationName}`);
+                    applicationItem.style.opacity = '0.5';
+                    setTimeout(() => {
+                        applicationItem.remove();
+                    }, 500);
+                } else if (this.classList.contains('reject-btn')) {
+                    alert(`已拒绝: ${applicationName}`);
+                    applicationItem.style.opacity = '0.5';
+                    setTimeout(() => {
+                        applicationItem.remove();
+                    }, 500);
+                } else if (this.classList.contains('view-btn')) {
+                    alert(`查看申请详情: ${applicationName}`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
